@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
+<title>Zero-G Bordeaux 2026</title>
+
+<!-- Add-to-Home-Screen / PWA -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Zero-G">
+<meta name="theme-color" content="#232539">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23232539'/%3E%3Cpath d='M22 128 C 60 40, 120 40, 158 128' fill='none' stroke='%23E63976' stroke-width='7' stroke-linecap='round' stroke-dasharray='2 11'/%3E%3Ccircle cx='90' cy='58' r='13' fill='%23E63976'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23232539'/%3E%3Cpath d='M22 128 C 60 40, 120 40, 158 128' fill='none' stroke='%23E63976' stroke-width='7' stroke-linecap='round' stroke-dasharray='2 11'/%3E%3Ccircle cx='90' cy='58' r='13' fill='%23E63976'/%3E%3C/svg%3E">
+
+<style>
+  :root{
+    --pink:#E63976;
+    --pink-soft:#fce7ee;
+    --navy:#232539;
+    --navy-soft:#2c2f47;
+    --ink:#232539;
+    --muted:#6b7280;
+    --line:#ececf1;
+    --bg:#f6f6f8;
+    --card:#ffffff;
+    --mono:'SF Mono',ui-monospace,Menlo,Consolas,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+    --safe-b:env(safe-area-inset-bottom,0px);
+    --safe-t:env(safe-area-inset-top,0px);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:var(--sans);
+    background:var(--bg);
+    color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+    overscroll-behavior-y:none;
+  }
+  .app{max-width:560px;margin:0 auto;min-height:100vh;background:var(--bg);padding-bottom:calc(78px + var(--safe-b));}
+
+  header{
+    background:var(--navy);
+    color:#fff;
+    padding:calc(var(--safe-t) + 18px) 20px 22px;
+    position:relative;overflow:hidden;
+  }
+  header .arc{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.55;}
+  header .kicker{font-family:var(--mono);font-size:10px;letter-spacing:2.5px;color:var(--pink);text-transform:uppercase;font-weight:600;}
+  header h1{font-size:25px;margin:8px 0 4px;font-weight:800;letter-spacing:-.5px;line-height:1.1;position:relative;}
+  header .sub{font-family:var(--mono);font-size:11px;color:#b9bcce;letter-spacing:.5px;position:relative;}
+  .pills{display:flex;gap:7px;margin-top:14px;position:relative;flex-wrap:wrap;}
+  .pill{font-family:var(--mono);font-size:9.5px;letter-spacing:1px;border:1px solid rgba(255,255,255,.28);border-radius:20px;padding:5px 10px;color:#dfe1ec;text-transform:uppercase;}
+  .pill b{color:var(--pink);}
+
+  .view{display:none;padding:18px 16px 8px;animation:fade .25s ease;}
+  .view.active{display:block;}
+  @keyframes fade{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
+
+  .section-label{font-family:var(--mono);font-size:10px;letter-spacing:2px;color:var(--pink);text-transform:uppercase;font-weight:600;margin:4px 2px 10px;}
+  h2.title{font-size:21px;font-weight:800;letter-spacing:-.4px;margin:0 2px 14px;}
+
+  .countdown{background:var(--navy);color:#fff;border-radius:20px;padding:22px 18px;position:relative;overflow:hidden;}
+  .countdown .arc2{position:absolute;inset:0;opacity:.4;}
+  .cd-label{font-family:var(--mono);font-size:10px;letter-spacing:1.5px;color:var(--pink);text-transform:uppercase;position:relative;}
+  .cd-grid{display:flex;gap:10px;margin-top:12px;position:relative;}
+  .cd-box{flex:1;background:rgba(255,255,255,.07);border-radius:14px;padding:12px 6px;text-align:center;}
+  .cd-num{font-size:26px;font-weight:800;line-height:1;letter-spacing:-1px;}
+  .cd-unit{font-family:var(--mono);font-size:9px;letter-spacing:1px;color:#b9bcce;text-transform:uppercase;margin-top:5px;}
+  .cd-live{position:relative;margin-top:6px;font-size:14px;font-weight:700;}
+
+  .now-card{background:var(--card);border-radius:18px;padding:16px;margin-top:14px;border:1px solid var(--line);box-shadow:0 1px 3px rgba(0,0,0,.04);}
+  .now-tag{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:9.5px;letter-spacing:1px;text-transform:uppercase;color:var(--pink);font-weight:600;}
+  .dot-live{width:8px;height:8px;border-radius:50%;background:var(--pink);box-shadow:0 0 0 0 rgba(230,57,118,.5);animation:pulse 1.8s infinite;}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(230,57,118,.5);}70%{box-shadow:0 0 0 9px rgba(230,57,118,0);}100%{box-shadow:0 0 0 0 rgba(230,57,118,0);}}
+  .now-time{font-family:var(--mono);font-size:12px;color:var(--muted);margin-top:8px;}
+  .now-title{font-size:17px;font-weight:700;margin-top:2px;}
+
+  .quick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px;}
+  .quick a{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;text-decoration:none;color:var(--ink);display:flex;flex-direction:column;gap:6px;box-shadow:0 1px 3px rgba(0,0,0,.04);}
+  .quick .qi{font-size:20px;}
+  .quick .qt{font-weight:700;font-size:14px;}
+  .quick .qs{font-size:11.5px;color:var(--muted);}
+
+  .dayswitch{display:flex;background:#e9e9ef;border-radius:14px;padding:4px;margin:0 2px 16px;}
+  .dayswitch button{flex:1;border:0;background:transparent;font-family:var(--sans);font-weight:700;font-size:13px;color:var(--muted);padding:10px;border-radius:10px;cursor:pointer;transition:.2s;}
+  .dayswitch button.on{background:#fff;color:var(--navy);box-shadow:0 1px 4px rgba(0,0,0,.08);}
+  .dayswitch .sm{display:block;font-family:var(--mono);font-size:9px;font-weight:500;letter-spacing:.5px;color:var(--muted);margin-top:2px;}
+
+  .tl{position:relative;padding-left:74px;}
+  .tl::before{content:"";position:absolute;left:62px;top:6px;bottom:6px;width:2px;background:var(--line);}
+  .ev{position:relative;margin-bottom:18px;}
+  .ev .time{position:absolute;left:-74px;top:1px;width:58px;text-align:right;font-family:var(--mono);font-size:10.5px;color:var(--muted);font-weight:600;line-height:1.3;letter-spacing:-.3px;}
+  .ev .node{position:absolute;left:-16px;top:4px;width:11px;height:11px;border-radius:50%;background:var(--pink);border:2.5px solid var(--bg);}
+  .ev.is-now .node{box-shadow:0 0 0 0 rgba(230,57,118,.5);animation:pulse 1.8s infinite;}
+  .ev .card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:13px 14px;box-shadow:0 1px 2px rgba(0,0,0,.03);}
+  .ev.is-now .card{border-color:var(--pink);background:#fffafc;}
+  .ev .h{font-weight:700;font-size:15px;line-height:1.25;}
+  .ev .nowflag{display:inline-block;font-family:var(--mono);font-size:8.5px;letter-spacing:1px;background:var(--pink);color:#fff;padding:2px 7px;border-radius:20px;margin-bottom:6px;text-transform:uppercase;}
+  .ev ul{margin:8px 0 0;padding-left:0;list-style:none;}
+  .ev li{position:relative;padding-left:15px;font-size:13px;color:#454759;line-height:1.45;margin-top:6px;}
+  .ev li::before{content:"";position:absolute;left:0;top:7px;width:5px;height:5px;border-radius:50%;background:var(--pink);opacity:.8;}
+  .ev li.imp{color:var(--navy);font-weight:600;}
+  .ev li.imp::before{background:var(--navy);}
+  .ev .loc{display:inline-flex;align-items:center;gap:5px;margin-top:9px;font-size:11.5px;color:var(--pink);text-decoration:none;font-weight:600;}
+
+  .venue{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.04);}
+  .venue .vlabel{font-family:var(--mono);font-size:9.5px;letter-spacing:1.5px;color:var(--pink);text-transform:uppercase;font-weight:600;}
+  .venue h3{font-size:17px;margin:7px 0 3px;font-weight:800;}
+  .venue .addr{font-family:var(--mono);font-size:11.5px;color:var(--muted);line-height:1.5;}
+  .venue ul{margin:11px 0 0;padding-left:0;list-style:none;}
+  .venue li{position:relative;padding-left:15px;font-size:13px;color:#454759;line-height:1.45;margin-top:7px;}
+  .venue li::before{content:"";position:absolute;left:0;top:7px;width:5px;height:5px;border-radius:50%;background:var(--pink);opacity:.8;}
+  .venue .map{display:inline-flex;align-items:center;gap:6px;margin-top:13px;background:var(--navy);color:#fff;text-decoration:none;font-size:13px;font-weight:700;padding:10px 14px;border-radius:12px;}
+
+  .chk-group{margin-bottom:18px;}
+  .chk-head{font-family:var(--mono);font-size:10px;letter-spacing:1.5px;color:var(--pink);text-transform:uppercase;font-weight:600;margin:0 2px 8px;}
+  .chk{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 14px;display:flex;gap:12px;align-items:flex-start;margin-bottom:8px;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.03);user-select:none;}
+  .chk .box{flex-shrink:0;width:22px;height:22px;border-radius:7px;border:2px solid #d4d4dd;margin-top:1px;display:flex;align-items:center;justify-content:center;transition:.15s;}
+  .chk .box svg{width:13px;height:13px;opacity:0;transform:scale(.5);transition:.15s;}
+  .chk.done .box{background:var(--pink);border-color:var(--pink);}
+  .chk.done .box svg{opacity:1;transform:scale(1);}
+  .chk .txt{font-size:13.5px;line-height:1.4;}
+  .chk.done .txt{color:var(--muted);text-decoration:line-through;text-decoration-color:#cfcfd6;}
+  .chk .txt b{font-weight:700;}
+  .chk-reset{display:block;width:100%;text-align:center;background:none;border:0;color:var(--muted);font-family:var(--mono);font-size:11px;letter-spacing:.5px;padding:6px;margin-top:4px;cursor:pointer;text-decoration:underline;}
+
+  .info-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px;margin-bottom:13px;box-shadow:0 1px 2px rgba(0,0,0,.03);}
+  .info-card h3{font-size:15px;margin:0 0 6px;font-weight:800;}
+  .info-card p{font-size:13px;line-height:1.5;color:#454759;margin:0;}
+  .info-card.dark{background:var(--navy);border-color:var(--navy);}
+  .info-card.dark h3{color:#fff;}
+  .info-card.dark .ih{font-family:var(--mono);font-size:9.5px;letter-spacing:1.5px;color:var(--pink);text-transform:uppercase;font-weight:600;}
+  .info-card.dark ul{margin:10px 0 0;padding-left:0;list-style:none;}
+  .info-card.dark li{position:relative;padding-left:16px;font-size:12.5px;color:#d3d5e2;line-height:1.5;margin-top:8px;}
+  .info-card.dark li::before{content:"";position:absolute;left:0;top:7px;width:5px;height:5px;border-radius:50%;background:var(--pink);}
+  .info-list{list-style:none;padding:0;margin:0;}
+  .info-list li{position:relative;padding-left:16px;font-size:13px;color:#454759;line-height:1.5;margin-bottom:11px;}
+  .info-list li::before{content:"";position:absolute;left:0;top:7px;width:5px;height:5px;border-radius:50%;background:var(--pink);}
+  .info-list li b{color:var(--navy);}
+
+  nav.tabs{position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;padding:8px 4px calc(8px + var(--safe-b));max-width:560px;margin:0 auto;z-index:50;}
+  nav.tabs button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--muted);cursor:pointer;padding:4px 2px;font-family:var(--sans);}
+  nav.tabs button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;}
+  nav.tabs button span{font-size:9.5px;font-weight:600;letter-spacing:.2px;}
+  nav.tabs button.on{color:var(--pink);}
+
+  .footer-note{text-align:center;font-family:var(--mono);font-size:10px;color:#b3b3bd;letter-spacing:.5px;padding:18px 20px 6px;line-height:1.6;}
+  .langtoggle{position:absolute;top:calc(var(--safe-t) + 16px);right:16px;display:flex;gap:2px;font-family:var(--mono);font-size:11px;font-weight:600;z-index:3;}
+  .langtoggle a{color:#8b8ea4;text-decoration:none;padding:4px 8px;border-radius:8px;}
+  .langtoggle a.on{color:#fff;background:rgba(255,255,255,.13);}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header>
+    <svg class="arc" viewBox="0 0 560 180" preserveAspectRatio="none">
+      <path d="M-20 175 C 140 25, 420 25, 580 175" fill="none" stroke="#E63976" stroke-width="2" stroke-dasharray="1 9" stroke-linecap="round"/>
+    </svg>
+    <div class="langtoggle"><a href="../">DE</a><a class="on">EN</a></div>
+    <div class="kicker">Networking Event &amp; Zero-G Experience</div>
+    <h1>Zero Gravity<br>Bordeaux</h1>
+    <div class="sub">21–22 SEPTEMBER 2026 · BORDEAUX, FRANCE</div>
+    <div class="pills">
+      <span class="pill"><b>2</b> DAYS</span>
+      <span class="pill"><b>15</b> PARABOLAS</span>
+      <span class="pill"><b>0</b> G &amp; BEYOND</span>
+    </div>
+  </header>
+
+  <!-- ============ HOME ============ -->
+  <section class="view active" id="v-start">
+    <div class="countdown">
+      <svg class="arc2" viewBox="0 0 520 130" preserveAspectRatio="none">
+        <path d="M-20 125 C 130 15, 390 15, 540 125" fill="none" stroke="#E63976" stroke-width="2" stroke-dasharray="1 9" stroke-linecap="round"/>
+      </svg>
+      <div class="cd-label" id="cd-label">Countdown to take-off</div>
+      <div class="cd-grid" id="cd-grid">
+        <div class="cd-box"><div class="cd-num" id="cd-d">–</div><div class="cd-unit">Days</div></div>
+        <div class="cd-box"><div class="cd-num" id="cd-h">–</div><div class="cd-unit">Hrs</div></div>
+        <div class="cd-box"><div class="cd-num" id="cd-m">–</div><div class="cd-unit">Min</div></div>
+        <div class="cd-box"><div class="cd-num" id="cd-s">–</div><div class="cd-unit">Sec</div></div>
+      </div>
+      <div class="cd-live" id="cd-live" style="display:none"></div>
+    </div>
+
+    <div class="now-card" id="nownext"></div>
+
+    <div class="quick">
+      <a href="#" onclick="go('programm');return false;">
+        <span class="qi">🗓️</span><span class="qt">Programme</span><span class="qs">Day 1 &amp; flight day</span>
+      </a>
+      <a href="#" onclick="go('orte');return false;">
+        <span class="qi">📍</span><span class="qt">Venues</span><span class="qs">Hotel · Novespace · winery</span>
+      </a>
+      <a href="#" onclick="go('packen');return false;">
+        <span class="qi">✅</span><span class="qt">Packing</span><span class="qs">Don't forget a thing</span>
+      </a>
+      <a href="#" onclick="go('infos');return false;">
+        <span class="qi">ℹ️</span><span class="qt">Info</span><span class="qs">Crew &amp; good to know</span>
+      </a>
+    </div>
+
+    <div class="footer-note">
+      ⚠️ Don't forget your ID · wear your flight suit on flight day<br>
+      Eat light in the morning · smokers: no cigarettes before the flight
+    </div>
+  </section>
+
+  <!-- ============ PROGRAMME ============ -->
+  <section class="view" id="v-programm">
+    <div class="section-label">Programme</div>
+    <h2 class="title">Day by day</h2>
+    <div class="dayswitch">
+      <button id="db1" class="on" onclick="setDay(1)">Day 1<span class="sm">MON 21 SEP</span></button>
+      <button id="db2" onclick="setDay(2)">Flight day<span class="sm">TUE 22 SEP</span></button>
+    </div>
+    <div class="tl" id="timeline"></div>
+  </section>
+
+  <!-- ============ VENUES ============ -->
+  <section class="view" id="v-orte">
+    <div class="section-label">Before you go</div>
+    <h2 class="title">Your stay &amp; the venues</h2>
+
+    <div class="venue">
+      <div class="vlabel">Stay · both days</div>
+      <h3>Mercure Bordeaux Aéroport</h3>
+      <div class="addr">1 Av. Charles Lindbergh<br>33700 Mérignac, France</div>
+      <ul>
+        <li>Right at Bordeaux airport, 10 min on foot / 4–5 min by taxi (20–30 €)</li>
+        <li>Room incl. breakfast reserved for each flying participant; accompanying guests share the inviting person's room (unless booked otherwise)</li>
+        <li>Check-in &amp; luggage storage anytime; rooms available from 3:00 p.m.</li>
+      </ul>
+      <a class="map" target="_blank" href="https://maps.apple.com/?q=Mercure+Bordeaux+A%C3%A9roport,+1+Av.+Charles+Lindbergh,+33700+M%C3%A9rignac">🧭 Open in Maps</a>
+    </div>
+
+    <div class="venue">
+      <div class="vlabel">Main venue · both days</div>
+      <h3>Novespace, Bordeaux Airport</h3>
+      <div class="addr">29 Rue Marcel Issartier<br>33700 Mérignac, France</div>
+      <ul>
+        <li>Home base of the Airbus A310 ZERO-G</li>
+        <li>All flight-day operations and briefings take place here</li>
+      </ul>
+      <a class="map" target="_blank" href="https://maps.apple.com/?q=Novespace,+29+Rue+Marcel+Issartier,+33700+M%C3%A9rignac">🧭 Open in Maps</a>
+    </div>
+
+    <div class="venue">
+      <div class="vlabel">Day 1 · lunch &amp; tasting</div>
+      <h3>Château Pape Clément</h3>
+      <div class="addr">216 avenue du Docteur Nancel Penard<br>33600 Pessac, France</div>
+      <ul>
+        <li>Three-course lunch at the estate, whose first grape harvest took place in 1252</li>
+        <li>The oldest continuously operated winery in Bordeaux, a mythical Grand Cru Classé of the Graves</li>
+        <li>Guided tour and tasting of the estate's signature wines</li>
+      </ul>
+      <a class="map" target="_blank" href="https://maps.apple.com/?q=Ch%C3%A2teau+Pape+Cl%C3%A9ment,+216+avenue+du+Docteur+Nancel+Penard,+33600+Pessac">🧭 Open in Maps</a>
+    </div>
+  </section>
+
+  <!-- ============ PACKING ============ -->
+  <section class="view" id="v-packen">
+    <div class="section-label">Checklist</div>
+    <h2 class="title">Packing</h2>
+    <div id="checklist"></div>
+    <button class="chk-reset" onclick="resetChecks()">Reset all checks</button>
+  </section>
+
+  <!-- ============ INFO ============ -->
+  <section class="view" id="v-infos">
+    <div class="section-label">On the day</div>
+    <h2 class="title">About your crew</h2>
+
+    <div class="info-card">
+      <h3>Novespace Engineers</h3>
+      <p>The engineers of Novespace manage all operations related to the parabolic flights. On scientific flights, they give scientists the technical support that enables them to board their experiments and realize them successfully.</p>
+    </div>
+    <div class="info-card">
+      <h3>A310 ZERO-G Pilots &amp; Cabin Crew</h3>
+      <p>The pilots of the A310 ZERO-G are either test pilots or instructor pilots on the Airbus A310, all with substantial experience of parabolic flights. The highly experienced cabin personnel is specially trained to guarantee the best safety conditions for weightless flight when welcoming non-professionals on board.</p>
+    </div>
+    <div class="info-card">
+      <h3>Your Zero G Instructors</h3>
+      <p>The Zero G instructors who guide you throughout your day in Bordeaux have a strong practice of parabolic flights and have developed vast spatial and/or scientific knowledge.</p>
+    </div>
+
+    <div class="section-label" style="margin-top:22px;">Good to know</div>
+    <h2 class="title">Useful information</h2>
+    <ul class="info-list">
+      <li><b>Bring a valid official ID</b>, you'll need it to access the airport security area.</li>
+      <li>During boarding you'll receive overshoes so you can move around the cabin before take-off without damaging the padding of the flight area. After take-off, hand the overshoes to your instructor.</li>
+      <li>Cameras are installed on board, and a professional cameraman takes many photos and videos during the flight (downloadable via link afterwards). You may bring your own camera/phone if it fits in your suit pocket and has a hand strap, but no GoPro on a helmet or selfie stick, to avoid injury.</li>
+      <li>You may bring one favourite personal item if it isn't fragile, fits in your suit pocket (no larger than A4) and your instructor confirms you can fly with it. No advertising material. Weapons, blunt objects, liquids etc. are strictly prohibited.</li>
+      <li>No food or drink on board; water is available at the end of the flight. The basic on-board toilet may be used, but go before the flight if possible.</li>
+      <li>Educational and scientific experiments are not permitted on board (reserved for scientific flight campaigns).</li>
+      <li>Fewer than one in ten passengers feel motion sickness. Follow your instructor's advice; smokers should avoid cigarettes the morning before the flight.</li>
+      <li>We highly recommend the anti-airsickness medication <b>Kwells</b>, used on Zero G flights for years and extremely effective. Novespace provides it before the flight.</li>
+      <li>Report any change in your health since the date of your medical certificate; we'll connect you with one of our doctors. <b>Pregnancy is a contraindication</b> to parabolic flight.</li>
+    </ul>
+
+    <div class="info-card dark" style="margin-top:6px;">
+      <div class="ih">Mandatory Flight Suit</div>
+      <h3 style="margin-top:7px;">The flight suit</h3>
+      <ul>
+        <li>Handed out the evening before or, at the latest, on flight day in your pre-requested size (changeable on site)</li>
+        <li>Must be worn on flight day and on by the time you arrive at the facility, keep it afterwards as a souvenir</li>
+        <li>Wear only underwear and a t-shirt underneath; no jewelry that could injure or get lost (e.g. earrings, necklaces)</li>
+        <li>No headgear or costumes of any kind, and no obvious marketing or eye-catching merchandise</li>
+      </ul>
+    </div>
+
+    <div class="footer-note">Source: MyEO · Air Zero G · Novespace<br>Agenda &amp; things to know · 21–22 September 2026</div>
+  </section>
+
+  <nav class="tabs">
+    <button class="on" data-v="start" onclick="go('start')">
+      <svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 9.5V21h14V9.5"/></svg><span>Home</span>
+    </button>
+    <button data-v="programm" onclick="go('programm')">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="17" rx="2.5"/><path d="M3 9h18M8 2.5v4M16 2.5v4"/></svg><span>Programme</span>
+    </button>
+    <button data-v="orte" onclick="go('orte')">
+      <svg viewBox="0 0 24 24"><path d="M12 21s7-6.3 7-11a7 7 0 1 0-14 0c0 4.7 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span>Venues</span>
+    </button>
+    <button data-v="packen" onclick="go('packen')">
+      <svg viewBox="0 0 24 24"><path d="M9 11l3 3 7-7"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/></svg><span>Packing</span>
+    </button>
+    <button data-v="infos" onclick="go('infos')">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8.5v.01"/></svg><span>Info</span>
+    </button>
+  </nav>
+</div>
+
+<script>
+const PROGRAMME = {
+  1: {
+    date:"2026-09-21",
+    items:[
+      {start:null,label:"Anytime",h:"Individual hotel check-in",
+        li:["Your key card will be waiting in an envelope at the front desk. If the room isn't ready yet, please drop off your luggage."],
+        loc:{t:"Mercure Bordeaux Aéroport",q:"Mercure Bordeaux A%C3%A9roport,+33700+M%C3%A9rignac"}},
+      {start:"12:30",end:"14:00",h:"Welcome get-together at the hotel",
+        li:["Meet fellow participants over refreshments in the conference area (ground floor)","Welcome address &amp; talks"]},
+      {start:"14:15",h:"Shuttle departure to the vineyard",li:["Meeting point: lobby"]},
+      {start:"14:30",end:"16:00",h:"Arrival &amp; lunch at the vineyard",
+        li:["Three-course lunch at Château Pape Clément, whose first grape harvest took place in 1252"],
+        loc:{t:"Château Pape Clément, Pessac",q:"Ch%C3%A2teau+Pape+Cl%C3%A9ment,+33600+Pessac"}},
+      {start:"16:00",end:"17:30",h:"Guided tour &amp; signature wine tasting",
+        li:["Exclusive tour of the oldest continuously operated winery in Bordeaux","Seven centuries of history of a mythical Grand Cru Classé of the Graves, surrounded by vines and a sumptuous garden","Tasting of the estate's signature wines"]},
+      {start:"17:30",h:"Shuttle departure to the hotel",li:["Meeting point: parking lot"]},
+      {start:"17:45",h:"Arrival at hotel &amp; time to refresh",
+        loc:{t:"Mercure Bordeaux Aéroport",q:"Mercure Bordeaux A%C3%A9roport,+33700+M%C3%A9rignac"}},
+      {start:"18:30",end:"19:00",h:"Zero G check-in at the hotel lobby",
+        li:["<b>Important:</b> please bring a valid national ID or travel document",1]},
+      {start:"19:00",h:"Shuttle departure to Novespace",
+        li:["Meeting point: lobby"],loc:{t:"Novespace",q:"Novespace,+33700+M%C3%A9rignac"}},
+      {start:"19:30",h:"Welcome &amp; first briefing at Novespace",
+        li:["Meet your designated group and instructor for a first briefing","Take a glimpse at the aircraft","Fitting of flight suits"]},
+      {start:"≈20:00",h:"Dinner &amp; drinks with the crew",
+        li:["Meet the flight crew and various astronauts over dinner in the hangar","Specific dietary requirements (vegetarian, halal, gluten-free) or allergies, please let us know in advance"]},
+      {start:"≈21:15",h:"Shuttle departure to the hotel",li:["Meeting point: parking lot"]},
+      {start:"≈21:30",h:"Day 1 closing drinks at the hotel bar"}
+    ]
+  },
+  2:{
+    date:"2026-09-22",
+    items:[
+      {start:null,label:"Until 07:30",h:"Breakfast &amp; hotel check-out",
+        li:["Individual breakfast at the hotel (possible from 05:30)","Be sure to eat something, not too much, not too little, not too heavy","Smokers: please do not smoke before the flight, as it can promote airsickness","Independent check-out (nothing to be paid)","<b>Important:</b> bring a valid ID, wear your flight suit, and bring your luggage if leaving right after the event",1]},
+      {start:"07:45",h:"Shuttle departure to Novespace",
+        li:["Meeting point: lobby"],loc:{t:"Novespace",q:"Novespace,+33700+M%C3%A9rignac"}},
+      {start:"≈08:00",h:"Arrival at Novespace",
+        li:["Welcome address by the Air Zero G team","Re-group with your instructor; handout of flight suit (if not received the evening before)","<b>Important:</b> if you miss the shuttle, arrive by taxi at 08:00 at the latest to meet the instructor, suit up and attend the briefing. Later arrivals cannot be guaranteed boarding",2]},
+      {start:"08:15",end:"09:00",h:"Pre-flight briefing",
+        li:["Briefing by three-time astronaut Jean-François Clervoy; introduction of team and flight crew","Description of the flight, helpful advice, Q&amp;A"]},
+      {start:"09:00",end:"09:45",h:"Security check &amp; aircraft access",
+        li:["Security check (bring a valid ID) and airside access","Stay close to the instructor during the walk through the airside area","Video recording of your group's „astronaut walk“","Group photo in front of the aircraft. Outside photos of the aircraft are permitted; other aircraft or airport facilities are prohibited","Do not stand in front of the aircraft (prohibited for safety reasons)"]},
+      {start:"09:45",end:"10:00",h:"Boarding &amp; onboard briefing",
+        li:["Boarding and group briefing on board","Description of the proposed activities by the instructor; remaining questions answered"]},
+      {start:"10:00",h:"Ready for take-off",li:["Closing of the aircraft door &amp; final preparations"]},
+      {start:"10:15",h:"Take-off",hi:true},
+      {start:"10:15",end:"12:15",h:"Zero G flight experience",hi:true,
+        li:["Experience the gravity of Mars &amp; Moon as well as zero gravity across a total of 15 parabolas","Parabolas approximately every 2 minutes (5-minute break between two parabola series)","Instructors &amp; astronaut Jean-François Clervoy carry out various surprise activities","Everything in-flight is captured in photo and video (10+ fixed cameras on board, plus a videographer and photographer)"]},
+      {start:"12:15",h:"Landing &amp; champagne reception",
+        li:["Re-group at the Novespace hangar for a champagne reception"]},
+      {start:"13:15",end:"14:15",h:"Lunch with the crew",
+        li:["Lunch and networking with the crew and Air Zero G team","Check out the first images of the flight (all images downloadable shortly after the event)","Awarding of the „Astronaut for a day“ certificate by Jean-François Clervoy; joint photos on the photo wall"]},
+      {start:"14:15",end:"15:30",h:"Space Experience Conference",
+        li:["Jean-François Clervoy talks about his three space flights aboard the Space Shuttle and answers questions"]},
+      {start:"≈15:45",h:"Shuttle departure to airport &amp; hotel",
+        li:["Meeting point: parking lot · shuttle to Bordeaux airport (departure terminal) and to the hotel if needed","If your flight requires it, you can always take a taxi/Uber to the airport earlier"]},
+      {start:"From 16:00",h:"Arrival at the airport",li:["End of the official programme and individual departure"]}
+    ]
+  }
+};
+
+const CHECKLIST = [
+  {g:"Absolute essentials", items:[
+    {t:"<b>Valid ID</b> or travel document (required for the security area)"},
+    {t:"<b>Flight suit size</b> pre-requested (changeable on site)"},
+    {t:"Dietary requirements / allergies reported <b>in advance</b>"},
+  ]},
+  {g:"Wear / bring on flight day", items:[
+    {t:"Flight suit worn (on by the time you arrive on flight day)"},
+    {t:"Only underwear + t-shirt underneath"},
+    {t:"Jewelry removed (earrings, necklaces)"},
+    {t:"No headgear, no costumes, no merch"},
+    {t:"Luggage with you if leaving right after the event (day 2)"},
+  ]},
+  {g:"Optional on board", items:[
+    {t:"Phone/camera with hand strap (fits suit pocket, no GoPro/selfie stick)"},
+    {t:"One personal item (not fragile, max. A4, instructor confirms)"},
+  ]},
+  {g:"Good to know", items:[
+    {t:"Eat light in the morning, nothing too heavy"},
+    {t:"Smokers: no cigarettes the morning before the flight"},
+    {t:"Kwells against airsickness is provided by Novespace"},
+  ]},
+];
+
+function go(v){
+  document.querySelectorAll('.view').forEach(s=>s.classList.remove('active'));
+  document.getElementById('v-'+v).classList.add('active');
+  document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  window.scrollTo(0,0);
+}
+
+let curDay=1;
+function setDay(d){
+  curDay=d;
+  document.getElementById('db1').classList.toggle('on',d===1);
+  document.getElementById('db2').classList.toggle('on',d===2);
+  renderTimeline();
+}
+function renderTimeline(){
+  const day=PROGRAMME[curDay];
+  const now=getNow();
+  const tl=document.getElementById('timeline');
+  let html='';
+  day.items.forEach((ev,i)=>{
+    const timeTxt = ev.label ? ev.label : (ev.start + (ev.end?('<br>'+ev.end):''));
+    const isNow = isHappening(day,i,now);
+    let lis='';
+    if(ev.li){
+      lis='<ul>';
+      ev.li.forEach((x,idx)=>{
+        if(typeof x==='number')return;
+        const nxt=ev.li[idx+1];
+        const imp=(typeof nxt==='number')||x.indexOf('<b>Important')>-1;
+        lis+='<li class="'+(imp?'imp':'')+'">'+x+'</li>';
+      });
+      lis+='</ul>';
+    }
+    let loc = ev.loc ? '<a class="loc" target="_blank" href="https://maps.apple.com/?q='+ev.loc.q+'">📍 '+ev.loc.t+'</a>' : '';
+    html+='<div class="ev'+(isNow?' is-now':'')+'">'+
+      '<div class="time">'+timeTxt+'</div>'+
+      '<div class="node"></div>'+
+      '<div class="card">'+
+        (isNow?'<span class="nowflag">● Happening now</span><br>':'')+
+        '<div class="h">'+ev.h+'</div>'+lis+loc+
+      '</div></div>';
+  });
+  tl.innerHTML=html;
+}
+
+function getNow(){
+  const f=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false});
+  const p={};f.formatToParts(new Date()).forEach(o=>p[o.type]=o.value);
+  return {date:`${p.year}-${p.month}-${p.day}`, mins:(+p.hour)*60+(+p.minute)};
+}
+function parseHM(s){if(!s)return null;const m=s.replace('≈','').replace('From ','').replace('Until ','').match(/(\d{1,2}):(\d{2})/);return m?(+m[1])*60+(+m[2]):null;}
+function isHappening(day,i,now){
+  if(day.date!==now.date)return false;
+  const ev=day.items[i];
+  const s=parseHM(ev.start||ev.label);
+  if(s===null)return false;
+  let e=ev.end?parseHM(ev.end):null;
+  if(e===null){
+    for(let j=i+1;j<day.items.length;j++){const ns=parseHM(day.items[j].start||day.items[j].label);if(ns!==null){e=ns;break;}}
+    if(e===null)e=s+30;
+  }
+  return now.mins>=s && now.mins<e;
+}
+
+const FLIGHT = Date.UTC(2026,8,22,8,15,0);
+function tick(){
+  const diff=FLIGHT-Date.now();
+  if(diff>0){
+    const s=Math.floor(diff/1000);
+    document.getElementById('cd-d').textContent=Math.floor(s/86400);
+    document.getElementById('cd-h').textContent=String(Math.floor(s%86400/3600)).padStart(2,'0');
+    document.getElementById('cd-m').textContent=String(Math.floor(s%3600/60)).padStart(2,'0');
+    document.getElementById('cd-s').textContent=String(s%60).padStart(2,'0');
+  }else{
+    document.getElementById('cd-grid').style.display='none';
+    document.getElementById('cd-label').textContent='Zero-G Bordeaux';
+    const live=document.getElementById('cd-live');live.style.display='block';
+    live.textContent= diff>-86400000*2 ? '🚀 This is it. Enjoy the flight!' : '✨ Astronaut for a day.';
+  }
+  renderNowNext();
+}
+function renderNowNext(){
+  const box=document.getElementById('nownext');
+  const now=getNow();
+  let live=null,next=null;
+  for(const d of [1,2]){
+    const day=PROGRAMME[d];
+    for(let i=0;i<day.items.length;i++){
+      if(isHappening(day,i,now)){live={d,i};}
+    }
+  }
+  if(live){
+    const ev=PROGRAMME[live.d].items[live.i];
+    box.innerHTML='<span class="now-tag"><span class="dot-live"></span> Happening now · Day '+live.d+'</span>'+
+      '<div class="now-time">'+(ev.start||ev.label)+(ev.end?('–'+ev.end):'')+'</div>'+
+      '<div class="now-title">'+ev.h+'</div>';
+    return;
+  }
+  for(const d of [1,2]){
+    const day=PROGRAMME[d];
+    if(day.date<now.date)continue;
+    for(let i=0;i<day.items.length;i++){
+      const s=parseHM(day.items[i].start||day.items[i].label);
+      if(s===null)continue;
+      if(day.date>now.date || (day.date===now.date && s>now.mins)){next={d,i};break;}
+    }
+    if(next)break;
+  }
+  if(next){
+    const ev=PROGRAMME[next.d].items[next.i];
+    const dayName=next.d===1?'Day 1 · 21 Sep':'Flight day · 22 Sep';
+    box.innerHTML='<span class="now-tag">Up next · '+dayName+'</span>'+
+      '<div class="now-time">'+(ev.start||ev.label)+(ev.end?('–'+ev.end):'')+'</div>'+
+      '<div class="now-title">'+ev.h+'</div>';
+  }else{
+    box.innerHTML='<span class="now-tag">Programme</span><div class="now-title" style="margin-top:6px;">The event has ended ✨</div>';
+  }
+}
+
+const CK_KEY='zerog_checks_en_v1';
+function loadChecks(){try{return JSON.parse(localStorage.getItem(CK_KEY))||{};}catch(e){return {};}}
+function saveChecks(o){localStorage.setItem(CK_KEY,JSON.stringify(o));}
+function renderChecklist(){
+  const state=loadChecks();
+  const wrap=document.getElementById('checklist');
+  let html='',idx=0;
+  CHECKLIST.forEach(grp=>{
+    html+='<div class="chk-group"><div class="chk-head">'+grp.g+'</div>';
+    grp.items.forEach(it=>{
+      const id='c'+idx++;
+      const done=state[id]?' done':'';
+      html+='<div class="chk'+done+'" data-id="'+id+'" onclick="toggleCheck(this)">'+
+        '<div class="box"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></div>'+
+        '<div class="txt">'+it.t+'</div></div>';
+    });
+    html+='</div>';
+  });
+  wrap.innerHTML=html;
+}
+function toggleCheck(el){
+  const id=el.dataset.id;const state=loadChecks();
+  el.classList.toggle('done');
+  if(el.classList.contains('done'))state[id]=1;else delete state[id];
+  saveChecks(state);
+}
+function resetChecks(){saveChecks({});renderChecklist();}
+
+renderTimeline();
+renderChecklist();
+tick();
+setInterval(tick,1000);
+setInterval(renderTimeline,30000);
+</script>
+</body>
+</html>

@@ -159,6 +159,9 @@
   nav.tabs button.on{color:var(--pink);}
 
   .footer-note{text-align:center;font-family:var(--mono);font-size:10px;color:#b3b3bd;letter-spacing:.5px;padding:18px 20px 6px;line-height:1.6;}
+  .langtoggle{position:absolute;top:calc(var(--safe-t) + 16px);right:16px;display:flex;gap:2px;font-family:var(--mono);font-size:11px;font-weight:600;z-index:3;}
+  .langtoggle a{color:#8b8ea4;text-decoration:none;padding:4px 8px;border-radius:8px;}
+  .langtoggle a.on{color:#fff;background:rgba(255,255,255,.13);}
 </style>
 </head>
 <body>
@@ -169,6 +172,7 @@
     <svg class="arc" viewBox="0 0 560 180" preserveAspectRatio="none">
       <path d="M-20 175 C 140 25, 420 25, 580 175" fill="none" stroke="#E63976" stroke-width="2" stroke-dasharray="1 9" stroke-linecap="round"/>
     </svg>
+    <div class="langtoggle"><a class="on">DE</a><a href="en/">EN</a></div>
     <div class="kicker">Networking Event &amp; Zero-G Experience</div>
     <h1>Zero Gravity<br>Bordeaux</h1>
     <div class="sub">21–22 SEPTEMBER 2026 · BORDEAUX, FRANCE</div>
